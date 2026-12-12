@@ -1,6 +1,6 @@
 # User Guide
 
-This guide covers every feature of API Response Inspector 0.1.0, a Preview Release (the README lists its known limitations). Commands are listed under **API Inspector:** in the Command Palette (`Ctrl+Shift+P`, or `Cmd+Shift+P` on macOS). Most commands are also in the context menus of the sidebar views.
+This guide covers every feature of API Response Inspector 0.1.1, a Preview Release (the README lists its known limitations). Commands are listed under **API Inspector:** in the Command Palette (`Ctrl+Shift+P`, or `Cmd+Shift+P` on macOS). Most commands are also in the context menus of the sidebar views.
 
 - [1. The sidebar](#1-the-sidebar)
 - [2. Building a request](#2-building-a-request)
@@ -299,7 +299,7 @@ Monitors run only while VS Code is open, and their check results are kept in mem
 
 **Collections.** **Export Collection…** writes a JSON file. Before saving, a dialog lists every value that will be replaced with `[REDACTED]`: hand-typed `Authorization` and `Cookie` headers, API key parameters, password fields and similar. Values stored in SecretStorage are never part of a collection. **Import Collection…** accepts this extension's format and Postman Collection v2.0/v2.1 files. Credentials found in an imported Postman file are moved into SecretStorage instead of being kept in the collection, and anything that could not be converted is listed in the log.
 
-**Environments.** **Export Environments…** writes names, base URLs and plain variables. Secret variables are exported with empty values, and you are told which ones were left out. **Import Environments…** adds them back. Set the secret values again after importing.
+**Environments.** **Export Environments…** writes names, base URLs and plain variables. Secret variables are exported with empty values, and you are told which ones were left out. **Import Environments…** adds them back. Set the secret values again after importing. It also accepts Postman environment exports: values marked secret in Postman, and values whose names look sensitive, are moved into SecretStorage.
 
 ## 17. TLS, proxies and certificates
 
