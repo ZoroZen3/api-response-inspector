@@ -4,6 +4,17 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## Unreleased
 
+## 0.1.1
+
+Documentation and Marketplace listing update. The extension's code and behaviour are unchanged from 0.1.0.
+
+### Changed
+
+- **Marketplace listing**: new title ("API Response Inspector: REST Client & API Testing") and description. Categories are now Testing and Other; the inaccurate Debuggers and Programming Languages categories were removed.
+- **Keywords**: all 30 now describe supported features. "swagger" was removed, because OpenAPI 2.0 (Swagger) is not supported.
+- **README**: install instructions, a quick start, a feature tour with screenshots, a "Coming from Postman" section and clickable links to the documentation.
+- **User guide**: mentions that Postman environment exports can be imported, which 0.1.0 already supported.
+
 ## 0.1.0
 
 First release, published as a Preview Release. The README lists the known limitations.
