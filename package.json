@@ -1,0 +1,976 @@
+{
+  "name": "api-response-inspector",
+  "displayName": "API Response Inspector",
+  "description": "Preview Release: send HTTP requests and inspect, diff and validate API responses inside VS Code. Includes JSON Schema and OpenAPI contract checks, TypeScript type generation, environments and performance timing.",
+  "version": "0.1.0",
+  "preview": true,
+  "publisher": "Zen",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ZoroZen3/api-response-inspector.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ZoroZen3/api-response-inspector/issues"
+  },
+  "homepage": "https://github.com/ZoroZen3/api-response-inspector#readme",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#0f172a",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.90.0",
+    "node": ">=20.0.0"
+  },
+  "categories": [
+    "Testing",
+    "Debuggers",
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "api",
+    "http",
+    "rest",
+    "rest client",
+    "json",
+    "json schema",
+    "openapi",
+    "swagger",
+    "api testing",
+    "contract testing",
+    "typescript",
+    "response diff",
+    "performance"
+  ],
+  "pricing": "Free",
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Pre-request and post-response scripts are disabled in untrusted workspaces. Everything else is available."
+    },
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "HTTP requests run in the local extension host."
+    }
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "apiInspector",
+          "title": "API Inspector",
+          "icon": "media/activity-bar.svg"
+        }
+      ]
+    },
+    "views": {
+      "apiInspector": [
+        {
+          "id": "apiInspector.collections",
+          "name": "Collections",
+          "icon": "media/activity-bar.svg"
+        },
+        {
+          "id": "apiInspector.history",
+          "name": "History"
+        },
+        {
+          "id": "apiInspector.environments",
+          "name": "Environments"
+        },
+        {
+          "id": "apiInspector.openapi",
+          "name": "OpenAPI Specs"
+        },
+        {
+          "id": "apiInspector.monitors",
+          "name": "Health Monitors",
+          "visibility": "collapsed"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "apiInspector.collections",
+        "contents": "Save requests into collections to organise and re-run them.\n[New Request](command:apiInspector.newRequest)\n[New Collection](command:apiInspector.newCollection)\n[Import Collection](command:apiInspector.importCollection)"
+      },
+      {
+        "view": "apiInspector.history",
+        "contents": "Requests you send appear here."
+      },
+      {
+        "view": "apiInspector.environments",
+        "contents": "Environments hold base URLs and variables such as {{baseUrl}} or {{token}}.\n[Create Environment](command:apiInspector.env.create)\n[Import Environments](command:apiInspector.env.import)"
+      },
+      {
+        "view": "apiInspector.openapi",
+        "contents": "Import an OpenAPI 3.x document (JSON or YAML) to browse endpoints, generate requests and validate responses against the contract.\n[Import OpenAPI Spec](command:apiInspector.openapi.import)"
+      },
+      {
+        "view": "apiInspector.monitors",
+        "contents": "Monitor endpoint health on an interval. Create a monitor from a saved request.\n[Create Monitor](command:apiInspector.monitor.create)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "apiInspector.newRequest",
+        "title": "New Request",
+        "category": "API Inspector",
+        "icon": "$(add)"
+      },
+      {
+        "command": "apiInspector.newRequestFromTemplate",
+        "title": "New Request from Template…",
+        "category": "API Inspector",
+        "icon": "$(file-code)"
+      },
+      {
+        "command": "apiInspector.openRequest",
+        "title": "Open Request",
+        "category": "API Inspector"
+      },
+      {
+        "command": "apiInspector.newCollection",
+        "title": "New Collection",
+        "category": "API Inspector",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "apiInspector.newFolder",
+        "title": "New Folder",
+        "category": "API Inspector",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "apiInspector.addRequest",
+        "title": "Add Request",
+        "category": "API Inspector",
+        "icon": "$(add)"
+      },
+      {
+        "command": "apiInspector.renameItem",
+        "title": "Rename…",
+        "category": "API Inspector"
+      },
+      {
+        "command": "apiInspector.editDescription",
+        "title": "Edit Description…",
+        "category": "API Inspector"
+      },
+      {
+        "command": "apiInspector.duplicateItem",
+        "title": "Duplicate",
+        "category": "API Inspector"
+      },
+      {
+        "command": "apiInspector.deleteItem",
+        "title": "Delete",
+        "category": "API Inspector",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "apiInspector.saveAsTemplate",
+        "title": "Save as Template…",
+        "category": "API Inspector"
+      },
+      {
+        "command": "apiInspector.deleteTemplate",
+        "title": "Delete Template…",
+        "category": "API Inspector"
+      },
+      {
+        "command": "apiInspector.importCollection",
+        "title": "Import Collection…",
+        "category": "API Inspector",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "apiInspector.editAuth",
+        "title": "Edit Auth…",
+        "category": "API Inspector",
+        "icon": "$(key)"
+      },
+      {
+        "command": "apiInspector.editCollectionVariables",
+        "title": "Edit Collection Variables…",
+        "category": "API Inspector",
+        "icon": "$(symbol-variable)"
+      },
+      {
+        "command": "apiInspector.exportCollection",
+        "title": "Export Collection…",
+        "category": "API Inspector",
+        "icon": "$(export)"
+      },
+      {
+        "command": "apiInspector.runCollection",
+        "title": "Run Requests…",
+        "category": "API Inspector",
+        "icon": "$(run-all)"
+      },
+      {
+        "command": "apiInspector.refreshViews",
+        "title": "Refresh",
+        "category": "API Inspector",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "apiInspector.history.open",
+        "title": "Open History Entry",
+        "category": "API Inspector"
+      },
+      {
+        "command": "apiInspector.history.delete",
+        "title": "Delete History Entry",
+        "category": "API Inspector",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "apiInspector.history.clear",
+        "title": "Clear History",
+        "category": "API Inspector",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "apiInspector.history.selectForCompare",
+        "title": "Select for Compare",
+        "category": "API Inspector"
+      },
+      {
+        "command": "apiInspector.history.compareWithSelected",
+        "title": "Compare with Selected",
+        "category": "API Inspector"
+      },
+      {
+        "command": "apiInspector.history.saveToCollection",
+        "title": "Save to Collection…",
+        "category": "API Inspector"
+      },
+      {
+        "command": "apiInspector.env.create",
+        "title": "Create Environment…",
+        "category": "API Inspector",
+        "icon": "$(add)"
+      },
+      {
+        "command": "apiInspector.env.switch",
+        "title": "Switch Environment…",
+        "category": "API Inspector",
+        "icon": "$(arrow-swap)"
+      },
+      {
+        "command": "apiInspector.env.activate",
+        "title": "Set as Active Environment",
+        "category": "API Inspector",
+        "icon": "$(check)"
+      },
+      {
+        "command": "apiInspector.env.rename",
+        "title": "Rename Environment…",
+        "category": "API Inspector"
+      },
+      {
+        "command": "apiInspector.env.duplicate",
+        "title": "Duplicate Environment",
+        "category": "API Inspector"
+      },
+      {
+        "command": "apiInspector.env.delete",
+        "title": "Delete Environment",
+        "category": "API Inspector",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "apiInspector.env.setBaseUrl",
+        "title": "Set Base URL…",
+        "category": "API Inspector"
+      },
+      {
+        "command": "apiInspector.env.addVariable",
+        "title": "Add Variable…",
+        "category": "API Inspector",
+        "icon": "$(add)"
+      },
+      {
+        "command": "apiInspector.env.editVariable",
+        "title": "Edit Value…",
+        "category": "API Inspector",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "apiInspector.env.toggleVariable",
+        "title": "Enable/Disable Variable",
+        "category": "API Inspector"
+      },
+      {
+        "command": "apiInspector.env.toggleSecret",
+        "title": "Toggle Secret Storage",
+        "category": "API Inspector"
+      },
+      {
+        "command": "apiInspector.env.deleteVariable",
+        "title": "Delete Variable",
+        "category": "API Inspector",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "apiInspector.env.import",
+        "title": "Import Environments…",
+        "category": "API Inspector",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "apiInspector.env.export",
+        "title": "Export Environments…",
+        "category": "API Inspector",
+        "icon": "$(export)"
+      },
+      {
+        "command": "apiInspector.openapi.import",
+        "title": "Import OpenAPI Spec…",
+        "category": "API Inspector",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "apiInspector.openapi.remove",
+        "title": "Remove Spec",
+        "category": "API Inspector",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "apiInspector.openapi.viewOperation",
+        "title": "View Endpoint Documentation",
+        "category": "API Inspector",
+        "icon": "$(book)"
+      },
+      {
+        "command": "apiInspector.openapi.createRequest",
+        "title": "Create Request from Endpoint",
+        "category": "API Inspector",
+        "icon": "$(add)"
+      },
+      {
+        "command": "apiInspector.openapi.generateCollection",
+        "title": "Generate Collection from Spec",
+        "category": "API Inspector",
+        "icon": "$(library)"
+      },
+      {
+        "command": "apiInspector.openapi.compareSpecs",
+        "title": "Detect Breaking Changes…",
+        "category": "API Inspector",
+        "icon": "$(git-compare)"
+      },
+      {
+        "command": "apiInspector.openapi.setBaseUrl",
+        "title": "Choose Server URL…",
+        "category": "API Inspector"
+      },
+      {
+        "command": "apiInspector.monitor.create",
+        "title": "Create Monitor…",
+        "category": "API Inspector",
+        "icon": "$(add)"
+      },
+      {
+        "command": "apiInspector.monitor.start",
+        "title": "Start Monitor",
+        "category": "API Inspector",
+        "icon": "$(play)"
+      },
+      {
+        "command": "apiInspector.monitor.stop",
+        "title": "Stop Monitor",
+        "category": "API Inspector",
+        "icon": "$(debug-pause)"
+      },
+      {
+        "command": "apiInspector.monitor.delete",
+        "title": "Delete Monitor",
+        "category": "API Inspector",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "apiInspector.monitor.openDashboard",
+        "title": "Open Monitor Dashboard",
+        "category": "API Inspector",
+        "icon": "$(pulse)"
+      },
+      {
+        "command": "apiInspector.showLogs",
+        "title": "Show Logs",
+        "category": "API Inspector",
+        "icon": "$(output)"
+      },
+      {
+        "command": "apiInspector.revokeScriptConsent",
+        "title": "Revoke All Script Permissions",
+        "category": "API Inspector"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "apiInspector.openRequest",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.newFolder",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.addRequest",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.renameItem",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.editDescription",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.duplicateItem",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.deleteItem",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.saveAsTemplate",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.history.open",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.history.delete",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.history.selectForCompare",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.history.compareWithSelected",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.history.saveToCollection",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.env.activate",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.env.editVariable",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.env.toggleVariable",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.env.toggleSecret",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.env.deleteVariable",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.openapi.remove",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.openapi.viewOperation",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.openapi.createRequest",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.openapi.setBaseUrl",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.monitor.start",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.monitor.stop",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.monitor.delete",
+          "when": "false"
+        },
+        {
+          "command": "apiInspector.editAuth",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "apiInspector.newRequest",
+          "when": "view == apiInspector.collections",
+          "group": "navigation@1"
+        },
+        {
+          "command": "apiInspector.newCollection",
+          "when": "view == apiInspector.collections",
+          "group": "navigation@2"
+        },
+        {
+          "command": "apiInspector.importCollection",
+          "when": "view == apiInspector.collections",
+          "group": "navigation@3"
+        },
+        {
+          "command": "apiInspector.newRequestFromTemplate",
+          "when": "view == apiInspector.collections",
+          "group": "1_templates@1"
+        },
+        {
+          "command": "apiInspector.deleteTemplate",
+          "when": "view == apiInspector.collections",
+          "group": "1_templates@2"
+        },
+        {
+          "command": "apiInspector.refreshViews",
+          "when": "view == apiInspector.collections",
+          "group": "2_misc@1"
+        },
+        {
+          "command": "apiInspector.showLogs",
+          "when": "view == apiInspector.collections",
+          "group": "2_misc@2"
+        },
+        {
+          "command": "apiInspector.history.clear",
+          "when": "view == apiInspector.history",
+          "group": "navigation@1"
+        },
+        {
+          "command": "apiInspector.env.create",
+          "when": "view == apiInspector.environments",
+          "group": "navigation@1"
+        },
+        {
+          "command": "apiInspector.env.switch",
+          "when": "view == apiInspector.environments",
+          "group": "navigation@2"
+        },
+        {
+          "command": "apiInspector.env.import",
+          "when": "view == apiInspector.environments",
+          "group": "1_io@1"
+        },
+        {
+          "command": "apiInspector.env.export",
+          "when": "view == apiInspector.environments",
+          "group": "1_io@2"
+        },
+        {
+          "command": "apiInspector.openapi.import",
+          "when": "view == apiInspector.openapi",
+          "group": "navigation@1"
+        },
+        {
+          "command": "apiInspector.openapi.compareSpecs",
+          "when": "view == apiInspector.openapi",
+          "group": "navigation@2"
+        },
+        {
+          "command": "apiInspector.monitor.create",
+          "when": "view == apiInspector.monitors",
+          "group": "navigation@1"
+        },
+        {
+          "command": "apiInspector.monitor.openDashboard",
+          "when": "view == apiInspector.monitors",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "apiInspector.addRequest",
+          "when": "view == apiInspector.collections && viewItem =~ /^(collection|folder)$/",
+          "group": "inline@1"
+        },
+        {
+          "command": "apiInspector.runCollection",
+          "when": "view == apiInspector.collections && viewItem =~ /^(collection|folder)$/",
+          "group": "inline@2"
+        },
+        {
+          "command": "apiInspector.addRequest",
+          "when": "view == apiInspector.collections && viewItem =~ /^(collection|folder)$/",
+          "group": "1_new@1"
+        },
+        {
+          "command": "apiInspector.newFolder",
+          "when": "view == apiInspector.collections && viewItem =~ /^(collection|folder)$/",
+          "group": "1_new@2"
+        },
+        {
+          "command": "apiInspector.runCollection",
+          "when": "view == apiInspector.collections && viewItem =~ /^(collection|folder)$/",
+          "group": "2_run@1"
+        },
+        {
+          "command": "apiInspector.monitor.create",
+          "when": "view == apiInspector.collections && viewItem == request",
+          "group": "2_run@2"
+        },
+        {
+          "command": "apiInspector.renameItem",
+          "when": "view == apiInspector.collections",
+          "group": "3_edit@1"
+        },
+        {
+          "command": "apiInspector.editDescription",
+          "when": "view == apiInspector.collections",
+          "group": "3_edit@2"
+        },
+        {
+          "command": "apiInspector.duplicateItem",
+          "when": "view == apiInspector.collections",
+          "group": "3_edit@3"
+        },
+        {
+          "command": "apiInspector.saveAsTemplate",
+          "when": "view == apiInspector.collections && viewItem == request",
+          "group": "3_edit@4"
+        },
+        {
+          "command": "apiInspector.editAuth",
+          "when": "view == apiInspector.collections && viewItem =~ /^(collection|folder)$/",
+          "group": "3_settings@1"
+        },
+        {
+          "command": "apiInspector.editCollectionVariables",
+          "when": "view == apiInspector.collections && viewItem == collection",
+          "group": "3_settings@2"
+        },
+        {
+          "command": "apiInspector.exportCollection",
+          "when": "view == apiInspector.collections && viewItem == collection",
+          "group": "4_io@1"
+        },
+        {
+          "command": "apiInspector.deleteItem",
+          "when": "view == apiInspector.collections",
+          "group": "9_delete@1"
+        },
+        {
+          "command": "apiInspector.history.delete",
+          "when": "view == apiInspector.history && viewItem == historyEntry",
+          "group": "inline@1"
+        },
+        {
+          "command": "apiInspector.history.selectForCompare",
+          "when": "view == apiInspector.history && viewItem == historyEntry",
+          "group": "1_compare@1"
+        },
+        {
+          "command": "apiInspector.history.compareWithSelected",
+          "when": "view == apiInspector.history && viewItem == historyEntry && apiInspector.historyCompareSelected",
+          "group": "1_compare@2"
+        },
+        {
+          "command": "apiInspector.history.saveToCollection",
+          "when": "view == apiInspector.history && viewItem == historyEntry",
+          "group": "2_save@1"
+        },
+        {
+          "command": "apiInspector.history.delete",
+          "when": "view == apiInspector.history && viewItem == historyEntry",
+          "group": "9_delete@1"
+        },
+        {
+          "command": "apiInspector.env.activate",
+          "when": "view == apiInspector.environments && viewItem == environment",
+          "group": "inline@1"
+        },
+        {
+          "command": "apiInspector.env.addVariable",
+          "when": "view == apiInspector.environments && viewItem =~ /^environment/",
+          "group": "inline@2"
+        },
+        {
+          "command": "apiInspector.env.activate",
+          "when": "view == apiInspector.environments && viewItem == environment",
+          "group": "1_env@1"
+        },
+        {
+          "command": "apiInspector.env.addVariable",
+          "when": "view == apiInspector.environments && viewItem =~ /^environment/",
+          "group": "1_env@2"
+        },
+        {
+          "command": "apiInspector.env.setBaseUrl",
+          "when": "view == apiInspector.environments && viewItem =~ /^environment/",
+          "group": "1_env@3"
+        },
+        {
+          "command": "apiInspector.env.rename",
+          "when": "view == apiInspector.environments && viewItem =~ /^environment/",
+          "group": "2_edit@1"
+        },
+        {
+          "command": "apiInspector.env.duplicate",
+          "when": "view == apiInspector.environments && viewItem =~ /^environment/",
+          "group": "2_edit@2"
+        },
+        {
+          "command": "apiInspector.env.delete",
+          "when": "view == apiInspector.environments && viewItem =~ /^environment/",
+          "group": "9_delete@1"
+        },
+        {
+          "command": "apiInspector.env.editVariable",
+          "when": "view == apiInspector.environments && viewItem =~ /^(variable|baseUrl)/",
+          "group": "inline@1"
+        },
+        {
+          "command": "apiInspector.env.editVariable",
+          "when": "view == apiInspector.environments && viewItem =~ /^(variable|baseUrl)/",
+          "group": "1_var@1"
+        },
+        {
+          "command": "apiInspector.env.toggleVariable",
+          "when": "view == apiInspector.environments && viewItem =~ /^variable/",
+          "group": "1_var@2"
+        },
+        {
+          "command": "apiInspector.env.toggleSecret",
+          "when": "view == apiInspector.environments && viewItem =~ /^variable/",
+          "group": "1_var@3"
+        },
+        {
+          "command": "apiInspector.env.deleteVariable",
+          "when": "view == apiInspector.environments && viewItem =~ /^variable/",
+          "group": "9_delete@1"
+        },
+        {
+          "command": "apiInspector.openapi.generateCollection",
+          "when": "view == apiInspector.openapi && viewItem == spec",
+          "group": "inline@1"
+        },
+        {
+          "command": "apiInspector.openapi.generateCollection",
+          "when": "view == apiInspector.openapi && viewItem == spec",
+          "group": "1_spec@1"
+        },
+        {
+          "command": "apiInspector.openapi.setBaseUrl",
+          "when": "view == apiInspector.openapi && viewItem == spec",
+          "group": "1_spec@2"
+        },
+        {
+          "command": "apiInspector.openapi.remove",
+          "when": "view == apiInspector.openapi && viewItem == spec",
+          "group": "9_delete@1"
+        },
+        {
+          "command": "apiInspector.openapi.createRequest",
+          "when": "view == apiInspector.openapi && viewItem == operation",
+          "group": "inline@1"
+        },
+        {
+          "command": "apiInspector.openapi.viewOperation",
+          "when": "view == apiInspector.openapi && viewItem == operation",
+          "group": "1_op@1"
+        },
+        {
+          "command": "apiInspector.openapi.createRequest",
+          "when": "view == apiInspector.openapi && viewItem == operation",
+          "group": "1_op@2"
+        },
+        {
+          "command": "apiInspector.monitor.start",
+          "when": "view == apiInspector.monitors && viewItem == monitor.stopped",
+          "group": "inline@1"
+        },
+        {
+          "command": "apiInspector.monitor.stop",
+          "when": "view == apiInspector.monitors && viewItem == monitor.running",
+          "group": "inline@1"
+        },
+        {
+          "command": "apiInspector.monitor.openDashboard",
+          "when": "view == apiInspector.monitors && viewItem =~ /^monitor/",
+          "group": "1_mon@1"
+        },
+        {
+          "command": "apiInspector.monitor.delete",
+          "when": "view == apiInspector.monitors && viewItem =~ /^monitor/",
+          "group": "9_delete@1"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "apiInspector.newRequest",
+        "key": "ctrl+alt+shift+n",
+        "mac": "cmd+alt+shift+n"
+      },
+      {
+        "command": "apiInspector.env.switch",
+        "key": "ctrl+alt+shift+e",
+        "mac": "cmd+alt+shift+e"
+      },
+      {
+        "command": "apiInspector.newRequestFromTemplate",
+        "key": "ctrl+alt+shift+t",
+        "mac": "cmd+alt+shift+t"
+      }
+    ],
+    "configuration": {
+      "title": "API Response Inspector",
+      "properties": {
+        "apiInspector.request.timeoutMs": {
+          "type": "integer",
+          "default": 30000,
+          "minimum": 0,
+          "markdownDescription": "Default request timeout in milliseconds for new requests. `0` disables the timeout."
+        },
+        "apiInspector.request.followRedirects": {
+          "type": "boolean",
+          "default": true,
+          "description": "Follow HTTP redirects by default for new requests."
+        },
+        "apiInspector.request.maxRedirects": {
+          "type": "integer",
+          "default": 10,
+          "minimum": 0,
+          "maximum": 50,
+          "description": "Maximum number of redirects to follow."
+        },
+        "apiInspector.request.maxResponseSizeMB": {
+          "type": "number",
+          "default": 50,
+          "minimum": 1,
+          "maximum": 1024,
+          "description": "Responses larger than this are truncated. This protects VS Code from running out of memory."
+        },
+        "apiInspector.request.userAgent": {
+          "type": "string",
+          "default": "API-Response-Inspector",
+          "description": "Value of the User-Agent header when a request does not set one. Leave empty to send no User-Agent."
+        },
+        "apiInspector.tls.extraCaCertificates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "machine",
+          "markdownDescription": "Absolute paths of extra PEM-encoded CA certificate files to trust in addition to the system defaults, for example a corporate or development CA. TLS verification is never turned off globally."
+        },
+        "apiInspector.history.maxEntries": {
+          "type": "integer",
+          "default": 200,
+          "minimum": 0,
+          "maximum": 5000,
+          "description": "Maximum number of history entries to keep. 0 disables history."
+        },
+        "apiInspector.history.saveResponseBodies": {
+          "type": "boolean",
+          "default": true,
+          "description": "Store response bodies in history so you can reopen and compare them later."
+        },
+        "apiInspector.history.maxStoredBodyKB": {
+          "type": "integer",
+          "default": 1024,
+          "minimum": 1,
+          "description": "Response bodies larger than this are not stored in history. Status, headers and timing are still kept."
+        },
+        "apiInspector.performance.slowResponseThresholdMs": {
+          "type": "integer",
+          "default": 1000,
+          "minimum": 1,
+          "description": "Responses slower than this get a performance warning."
+        },
+        "apiInspector.performance.regressionFactor": {
+          "type": "number",
+          "default": 1.5,
+          "minimum": 1,
+          "description": "Warn when a response is this many times slower than the median of recent responses to the same request."
+        },
+        "apiInspector.scripts.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Allow pre-request and post-response scripts. Scripts always run in an isolated QuickJS sandbox with no network or file access. Each script needs your approval before it first runs and again whenever it changes. Scripts never run in untrusted workspaces."
+        },
+        "apiInspector.scripts.timeoutMs": {
+          "type": "integer",
+          "default": 1000,
+          "minimum": 50,
+          "maximum": 30000,
+          "description": "A script that runs longer than this is stopped."
+        },
+        "apiInspector.monitors.resumeOnStartup": {
+          "type": "boolean",
+          "default": false,
+          "description": "Restart monitors that were running when VS Code closed. When this is off, monitors only run after you start them."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run notices && npm run build:prod",
+    "notices": "node scripts/third-party-notices.mjs",
+    "build": "node scripts/build.mjs",
+    "build:prod": "node scripts/build.mjs --production",
+    "watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p src/webview/tsconfig.json --noEmit && tsc -p tests/integration/tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "node scripts/vitest.mjs run",
+    "test:watch": "node scripts/vitest.mjs",
+    "test:integration": "node scripts/build.mjs && vscode-test",
+    "check": "npm run typecheck && npm run lint && npm test",
+    "package": "vsce package --no-dependencies",
+    "publish:marketplace": "vsce publish --no-dependencies"
+  },
+  "dependencies": {
+    "@jitl/quickjs-singlefile-cjs-release-sync": "0.32.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "quickjs-emscripten-core": "0.32.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/cli": "^4.3.5",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/vscode": "1.90.0",
+    "@vscode/test-cli": "^0.0.16",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "mocha": "^12.0.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
+}

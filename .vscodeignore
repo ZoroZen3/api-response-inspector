@@ -1,0 +1,14 @@
+# Only dist/, media/ and the docs listed in package.json ship in the VSIX.
+**
+!dist/extension.js
+!dist/webview.js
+!dist/webview.css
+!media/icon.png
+!media/activity-bar.svg
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE
+!THIRD_PARTY_NOTICES.md
+!SECURITY.md
+!USER_GUIDE.md

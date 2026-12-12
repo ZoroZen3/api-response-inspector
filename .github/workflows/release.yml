@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+# Marketplace publishing uses Trusted Publishing (OpenID Connect): no stored
+# token. Global Azure DevOps PATs were retired on 1 December 2026.
+# Setup: create a Trusted Publishing policy for this repository and the
+# workflow file "release.yml" on https://marketplace.visualstudio.com/manage,
+# then set the repository variable PUBLISH_TO_MARKETPLACE to "true".
+permissions:
+  contents: write # create the GitHub release
+  id-token: write # OIDC token for Marketplace Trusted Publishing
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check that the tag matches package.json
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${version}"
+            exit 1
+          fi
+
+      - name: Typecheck, lint and unit tests
+        run: npm run check
+
+      - name: Integration tests
+        run: xvfb-run -a npm run test:integration
+
+      - name: Package
+        run: npm run package
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" ./*.vsix --title "${GITHUB_REF_NAME}" --generate-notes --verify-tag
+
+      - name: Publish to the Visual Studio Marketplace
+        if: vars.PUBLISH_TO_MARKETPLACE == 'true'
+        run: npx vsce publish --oidc --packagePath ./*.vsix
+
+      - name: Marketplace publishing skipped
+        if: vars.PUBLISH_TO_MARKETPLACE != 'true'
+        run: echo "::notice::PUBLISH_TO_MARKETPLACE is not 'true'; the VSIX is attached to the GitHub release only."

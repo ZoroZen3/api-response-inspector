@@ -1,0 +1,165 @@
+@import "tailwindcss" source("./");
+
+/* Every color comes from the active VS Code theme (light, dark, high contrast). */
+@theme {
+  --color-fg: var(--vscode-foreground);
+  --color-muted: var(--vscode-descriptionForeground);
+  --color-bg: var(--vscode-editor-background);
+  --color-panel: var(--vscode-sideBar-background, var(--vscode-editor-background));
+  --color-raised: var(--vscode-editorWidget-background);
+  --color-border: var(--vscode-panel-border, var(--vscode-widget-border, rgba(128, 128, 128, 0.35)));
+  --color-input: var(--vscode-input-background);
+  --color-input-fg: var(--vscode-input-foreground);
+  --color-input-border: var(--vscode-input-border, var(--vscode-panel-border, transparent));
+  --color-placeholder: var(--vscode-input-placeholderForeground);
+  --color-focus: var(--vscode-focusBorder);
+  --color-btn: var(--vscode-button-background);
+  --color-btn-fg: var(--vscode-button-foreground);
+  --color-btn-hover: var(--vscode-button-hoverBackground);
+  --color-btn2: var(--vscode-button-secondaryBackground);
+  --color-btn2-fg: var(--vscode-button-secondaryForeground);
+  --color-btn2-hover: var(--vscode-button-secondaryHoverBackground);
+  --color-hover: var(--vscode-list-hoverBackground);
+  --color-selected: var(--vscode-list-activeSelectionBackground);
+  --color-selected-fg: var(--vscode-list-activeSelectionForeground);
+  --color-inactive-selected: var(--vscode-list-inactiveSelectionBackground);
+  --color-badge: var(--vscode-badge-background);
+  --color-badge-fg: var(--vscode-badge-foreground);
+  --color-error: var(--vscode-errorForeground);
+  --color-warning: var(--vscode-editorWarning-foreground);
+  --color-success: var(--vscode-testing-iconPassed);
+  --color-failed: var(--vscode-testing-iconFailed);
+  --color-info: var(--vscode-editorInfo-foreground);
+  --color-link: var(--vscode-textLink-foreground);
+  --color-code: var(--vscode-textCodeBlock-background);
+  --color-tab-active: var(--vscode-panelTitle-activeBorder, var(--vscode-focusBorder));
+  --color-match: var(--vscode-editor-findMatchHighlightBackground);
+  --color-match-current: var(--vscode-editor-findMatchBackground);
+  --color-diff-add: var(--vscode-diffEditor-insertedTextBackground);
+  --color-diff-remove: var(--vscode-diffEditor-removedTextBackground);
+  --color-chart: var(--vscode-charts-blue);
+  --color-grid: var(--vscode-editorWidget-border, rgba(128, 128, 128, 0.25));
+  --color-m-get: var(--vscode-charts-green);
+  --color-m-post: var(--vscode-charts-yellow);
+  --color-m-put: var(--vscode-charts-blue);
+  --color-m-patch: var(--vscode-charts-purple);
+  --color-m-delete: var(--vscode-charts-red);
+  --color-m-other: var(--vscode-descriptionForeground);
+  --font-sans: var(--vscode-font-family);
+  --font-mono: var(--vscode-editor-font-family, ui-monospace, monospace);
+}
+
+/* Several theme colours used above are icon or chart colours. On a white
+   background they are too light for text in light themes: testing.iconPassed
+   is #73c991 (2.0:1), editorWarning.foreground and charts.yellow are #bf8803
+   (3.1:1), testing.iconFailed is #f14c4c (3.6:1), charts.blue is #1a85ff
+   (3.6:1). Light themes use VS Code's text colours instead, which pass 4.5:1
+   (Light Modern: #587c0c 4.9, #895503 6.2, #a1260d 7.5, #006ab1 5.7).
+   Dark and high-contrast themes keep the colours above. */
+body.vscode-light {
+  --color-success: var(--vscode-gitDecoration-addedResourceForeground, #587c0c);
+  --color-warning: var(--vscode-gitDecoration-modifiedResourceForeground, #895503);
+  --color-failed: var(--vscode-errorForeground, #a1260d);
+  --color-m-get: var(--vscode-gitDecoration-addedResourceForeground, #587c0c);
+  --color-m-post: var(--vscode-gitDecoration-modifiedResourceForeground, #895503);
+  --color-m-put: var(--vscode-textLink-foreground, #006ab1);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    color: var(--vscode-foreground);
+    background: var(--vscode-editor-background);
+    font-family: var(--vscode-font-family);
+    font-size: var(--vscode-font-size, 13px);
+  }
+  :focus-visible {
+    outline: 1px solid var(--vscode-focusBorder);
+    outline-offset: -1px;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: var(--vscode-input-foreground);
+    background: var(--vscode-input-background);
+    border: 1px solid var(--vscode-input-border, transparent);
+    border-radius: 2px;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--vscode-input-placeholderForeground);
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--vscode-checkbox-background, var(--vscode-button-background));
+  }
+  select {
+    background: var(--vscode-dropdown-background);
+    color: var(--vscode-dropdown-foreground);
+    border-color: var(--vscode-dropdown-border, transparent);
+  }
+  a {
+    color: var(--vscode-textLink-foreground);
+  }
+  kbd {
+    font-family: var(--vscode-editor-font-family, monospace);
+    font-size: 0.85em;
+    padding: 0 4px;
+    border-radius: 3px;
+    border: 1px solid var(--vscode-keybindingLabel-border, var(--vscode-panel-border));
+    background: var(--vscode-keybindingLabel-background, transparent);
+    color: var(--vscode-keybindingLabel-foreground, inherit);
+  }
+}
+
+@layer components {
+  .mono {
+    font-family: var(--vscode-editor-font-family, ui-monospace, monospace);
+    font-size: var(--vscode-editor-font-size, 13px);
+  }
+  /* Syntax tokens use the theme's debug-expression colors, which every theme defines. */
+  .tok-key { color: var(--vscode-debugTokenExpression-name, var(--vscode-symbolIcon-propertyForeground)); }
+  .tok-string { color: var(--vscode-debugTokenExpression-string); }
+  .tok-number { color: var(--vscode-debugTokenExpression-number); }
+  .tok-boolean { color: var(--vscode-debugTokenExpression-boolean); }
+  .tok-null { color: var(--vscode-debugTokenExpression-boolean); font-style: italic; }
+  .tok-punct { color: var(--vscode-descriptionForeground); }
+  .tok-tag { color: var(--vscode-symbolIcon-classForeground, var(--vscode-debugTokenExpression-name)); }
+  .tok-attr { color: var(--vscode-symbolIcon-propertyForeground, var(--vscode-debugTokenExpression-name)); }
+  .tok-attrValue { color: var(--vscode-debugTokenExpression-string); }
+  .tok-comment { color: var(--vscode-descriptionForeground); font-style: italic; }
+  .tok-keyword { color: var(--vscode-symbolIcon-keywordForeground, var(--vscode-debugTokenExpression-boolean)); }
+  .tok-variable {
+    color: var(--vscode-textLink-foreground);
+    background: color-mix(in srgb, var(--vscode-textLink-foreground) 14%, transparent);
+    border-radius: 2px;
+  }
+  .tok-variableUnknown {
+    color: var(--vscode-errorForeground);
+    text-decoration: underline wavy var(--vscode-errorForeground);
+  }
+  .match { background: var(--vscode-editor-findMatchHighlightBackground); }
+  .match-current {
+    background: var(--vscode-editor-findMatchBackground);
+    outline: 1px solid var(--vscode-editor-findMatchBorder, transparent);
+  }
+  .scroll-thin {
+    scrollbar-width: thin;
+  }
+}
+
+@media (forced-colors: active) {
+  .tok-variable,
+  .match,
+  .match-current {
+    forced-color-adjust: none;
+    outline: 1px solid CanvasText;
+  }
+}

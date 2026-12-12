@@ -1,0 +1,116 @@
+openapi: 3.0.3
+info:
+  title: Bookshelf API
+  version: 1.0.0
+servers:
+  - url: https://{region}.bookshelf.example/v1
+    variables:
+      region:
+        default: eu
+security:
+  - bearerAuth: []
+paths:
+  /books:
+    get:
+      tags: [Books]
+      summary: List books
+      operationId: listBooks
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, default: 20 }
+        - name: genre
+          in: query
+          schema: { $ref: '#/components/schemas/Genre' }
+      responses:
+        '200':
+          description: A page of books
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Book' }
+                  total: { type: integer }
+    post:
+      tags: [Books]
+      summary: Add a book
+      operationId: createBook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewBook' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Book' }
+        '400':
+          description: Invalid input
+  /books/{bookId}:
+    parameters:
+      - name: bookId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Books]
+      summary: Get a book
+      operationId: getBook
+      responses:
+        '200':
+          description: The book
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Book' }
+        '404':
+          description: Not found
+    delete:
+      tags: [Books]
+      summary: Remove a book
+      responses:
+        '204':
+          description: Removed
+  /health:
+    get:
+      summary: Health check
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema: { type: string }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Genre:
+      type: string
+      enum: [fiction, science, history]
+    NewBook:
+      type: object
+      required: [title, author]
+      properties:
+        title: { type: string, example: The Long Afternoon }
+        author: { type: string }
+        genre: { $ref: '#/components/schemas/Genre' }
+        pages: { type: integer, nullable: true }
+    Book:
+      allOf:
+        - $ref: '#/components/schemas/NewBook'
+        - type: object
+          required: [id, createdAt]
+          properties:
+            id: { type: string, format: uuid }
+            createdAt: { type: string, format: date-time }
+            related:
+              type: array
+              items: { $ref: '#/components/schemas/Book' }
